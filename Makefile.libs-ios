@@ -6,18 +6,17 @@ IOS_SIM_SDK     := $(shell xcrun --sdk iphonesimulator --show-sdk-path)
 IOS_DEVICE_CC   := $(shell xcrun --sdk iphoneos --find clang)
 IOS_SIM_CC      := $(shell xcrun --sdk iphonesimulator --find clang)
 
-.PHONY: ios ios-arm64 ios-simulator
+.PHONY: all ios-arm64 ios-simulator-arm64
 
-ios: 
+all: 
 	ios-arm64 
-	ios-simulator 
+	ios-simulator-arm64 
 	xcodebuild -create-xcframework \
 		-library ./release/ios/arm64/libfrpc.a \
 		-headers ./release/ios/arm64 \
-		-library ./release/ios/simulator/libfrpc.a \
-		-headers ./release/ios/simulator \
+		-library ./release/ios/simulator-arm64/libfrpc.a \
+		-headers ./release/ios/simulator-arm64 \
 		-output ./release/ios/libfrpc.xcframework
-
 
 ios-arm64:
 	CGO_ENABLED=1 \
@@ -28,14 +27,14 @@ ios-arm64:
 	CGO_LDFLAGS="-isysroot $(IOS_DEVICE_SDK) -miphoneos-version-min=$(IOS_MIN_VERSION) -arch arm64" \
 	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-archive -o ./release/ios/arm64/libfrpc.a ./export/frpc
 
-ios-simulator:
+ios-simulator-arm64:
 	CGO_ENABLED=1 \
 	GOOS=ios \
 	GOARCH=arm64 \
 	CC=$(IOS_SIM_CC) \
 	CGO_CFLAGS="-isysroot $(IOS_SIM_SDK) -mios-simulator-version-min=$(IOS_MIN_VERSION) -arch arm64" \
 	CGO_LDFLAGS="-isysroot $(IOS_SIM_SDK) -mios-simulator-version-min=$(IOS_MIN_VERSION) -arch arm64" \
-	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-archive -o ./release/ios/simulator/libfrpc.a ./export/frpc
+	go build -trimpath -ldflags "$(LDFLAGS)" -buildmode=c-archive -o ./release/ios/simulator-arm64/libfrpc.a ./export/frpc
 
 clean:
 	rm -rf ./release/ios

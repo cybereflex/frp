@@ -80,6 +80,18 @@ func newClientManager(level string, callback StatusChangedCallback) *ClientManag
 	}
 }
 
+func (m *ClientManager) setLogLevel(level string) {
+	lv, err := log.ParseLevel(level)
+	if err != nil {
+		lv = log.InfoLevel
+	}
+
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.logger = m.logger.WithOptions(log.WithLevel(lv))
+	m.logger.Infof("set frp client manager log level to [%s]", lv.String())
+}
+
 func (m *ClientManager) startClient(configPath string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()

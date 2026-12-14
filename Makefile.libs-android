@@ -6,7 +6,7 @@ ANDROID_API := 30
 
 .PHONY: android android-arm64 android-armv7a android-386 android-amd64
 
-android: android-arm64 android-armv7a android-386 android-amd64
+all: android-arm64 android-armv7a android-386 android-amd64
 
 android-arm64:
 	CGO_ENABLED=1 \

@@ -47,30 +47,36 @@ func NewClientManager(level *C.char, callback C.NativeFrpcStatusChangedCallback)
 }
 
 //export DestroyClientManager
-func DestroyClientManager(handle C.uintptr_t) {
-	m := cgo.Handle(handle).Value().(*ClientManager)
+func DestroyClientManager(handler C.uintptr_t) {
+	m := cgo.Handle(handler).Value().(*ClientManager)
 	m.logger.Infof("destroy frp client manager")
 	m.stopAllClients()
-	cgo.Handle(handle).Delete()
+	cgo.Handle(handler).Delete()
+}
+
+//export SetLogLevel
+func SetLogLevel(handler C.uintptr_t, level *C.char) {
+	m := cgo.Handle(handler).Value().(*ClientManager)
+	m.setLogLevel(C.GoString(level))
 }
 
 //export StartClient
-func StartClient(handle C.uintptr_t, configPath *C.char) {
+func StartClient(handler C.uintptr_t, configPath *C.char) {
 	path := C.GoString(configPath)
-	m := cgo.Handle(handle).Value().(*ClientManager)
+	m := cgo.Handle(handler).Value().(*ClientManager)
 	m.startClient(path)
 }
 
 //export StopClient
-func StopClient(handle C.uintptr_t, configPath *C.char) {
+func StopClient(handler C.uintptr_t, configPath *C.char) {
 	path := C.GoString(configPath)
-	m := cgo.Handle(handle).Value().(*ClientManager)
+	m := cgo.Handle(handler).Value().(*ClientManager)
 	m.stopClient(path)
 }
 
 //export StopAllClients
-func StopAllClients(handle C.uintptr_t) {
-	m := cgo.Handle(handle).Value().(*ClientManager)
+func StopAllClients(handler C.uintptr_t) {
+	m := cgo.Handle(handler).Value().(*ClientManager)
 	m.stopAllClients()
 }
 
